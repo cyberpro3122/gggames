@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Flappy Bird</title>
+
+<style>
+body{
+margin:0;
+background:#70c5ce;
+font-family:Arial;
+overflow:hidden;
+}
+
+#menu{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+}
+
+h1{
+font-size:60px;
+color:white;
+text-shadow:3px 3px black;
+}
+
+button{
+font-size:30px;
+padding:20px 50px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+/* Terminal */
+#terminal{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+height:200px;
+background:black;
+color:#00ff00;
+font-family:monospace;
+overflow:auto;
+display:none;
+}
+
+/* Progress */
+#progressBox{
+position:fixed;
+top:10px;
+left:50%;
+transform:translateX(-50%);
+width:70%;
+height:25px;
+background:#222;
+display:none;
+}
+#progress{
+height:100%;
+width:0%;
+background:red;
+}
+
+/* BSOD */
+#bsod{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#0011aa;
+color:white;
+padding:40px;
+font-size:26px;
+display:none;
+}
+
+/* Ransom */
+#ransom{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+color:red;
+display:none;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+font-size:40px;
+}
+
+/* Glitch */
+.glitch{
+animation:glitch 0.08s infinite;
+}
+@keyframes glitch{
+0%{transform:translate(0)}
+25%{transform:translate(6px,-6px)}
+50%{transform:translate(-6px,6px)}
+75%{transform:translate(6px,6px)}
+100%{transform:translate(0)}
+}
+
+/* Fake cursor */
+#fakeCursor{
+position:fixed;
+width:20px;
+height:20px;
+background:red;
+border-radius:50%;
+pointer-events:none;
+display:none;
+}
+
+.popup{
+position:fixed;
+background:white;
+padding:10px;
+border:2px solid red;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+<h1>🐦 FLAPPY BIRD</h1>
+<button onclick="start()">PLAY</button>
+</div>
+
+<div id="terminal"></div>
+
+<div id="progressBox"><div id="progress"></div></div>
+
+<div id="bsod">
+:( Your PC ran into a problem<br><br>
+Collecting error info... <span id="count">10</span>%
+</div>
+
+<div id="ransom">
+FILES ENCRYPTED ☠️<br>
+Send 0.5 BTC to unlock
+</div>
+
+<div id="fakeCursor"></div>
+
+<audio id="sound" src="https://www.myinstants.com/media/sounds/windows-error.mp3"></audio>
+
+<script>
+
+function start(){
+menu.style.display="none";
+terminal.style.display="block";
+progressBox.style.display="block";
+document.body.classList.add("glitch");
+sound.play();
+
+setInterval(shake,40);
+setInterval(terminalSpam,80);
+loadBar();
+openChaos();
+fakeCursorMove();
+randomPopups();
+colorInvert();
+}
+
+function shake(){
+document.body.style.transform =
+`translate(${Math.random()*10}px,${Math.random()*10}px)`;
+}
+
+function terminalSpam(){
+terminal.innerText+=
+"Scanning IP: 192.168."+rand()+"."+rand()+"\n"+
+"Accessing webcam...\n"+
+"Accessing microphone...\n"+
+"Encrypting files...\n";
+terminal.scrollTop=terminal.scrollHeight;
+}
+
+function loadBar(){
+let p=0;
+let x=setInterval(()=>{
+p++;
+progress.style.width=p+"%";
+if(p>=100){
+clearInterval(x);
+showBSOD();
+}
+},80);
+}
+
+function showBSOD(){
+bsod.style.display="block";
+let c=10;
+setInterval(()=>{
+count.innerText=c--;
+if(c<=0){
+bsod.style.display="none";
+showRansom();
+}
+},1000);
+}
+
+function showRansom(){
+ransom.style.display="flex";
+}
+
+function openChaos(){
+for(let i=0;i<10;i++) spawnWindow();
+}
+
+function spawnWindow(){
+let w=500,h=400;
+let l=Math.random()*(screen.width-w);
+let t=Math.random()*(screen.height-h);
+let win=window.open(
+"https://www.youtube.com/watch?v=Oprb1D9jgUU",
+"_blank",
+`width=${w},height=${h},left=${l},top=${t}`
+);
+setInterval(()=>{
+if(win.closed) spawnWindow();
+},600);
+}
+
+function fakeCursorMove(){
+fakeCursor.style.display="block";
+setInterval(()=>{
+fakeCursor.style.left=Math.random()*window.innerWidth+"px";
+fakeCursor.style.top=Math.random()*window.innerHeight+"px";
+},200);
+}
+
+function randomPopups(){
+setInterval(()=>{
+let p=document.createElement("div");
+p.className="popup";
+p.innerText="System Error "+rand();
+p.style.left=Math.random()*window.innerWidth+"px";
+p.style.top=Math.random()*window.innerHeight+"px";
+document.body.appendChild(p);
+},800);
+}
+
+function colorInvert(){
+setInterval(()=>{
+document.body.style.filter =
+`invert(${Math.random()>0.5?1:0})`;
+},500);
+}
+
+function rand(){
+return Math.floor(Math.random()*255);
+}
+
+</script>
+
+</body>
+</html>
